@@ -1,0 +1,15 @@
+[user]
+	email = philip@winterway.eu
+	name = Philip Matsson
+[init]
+	defaultBranch = main
+[core]
+	autocrlf = input
+[alias]
+	co = checkout
+	unstage = restore --staged
+	fp = push --force-with-lease
+	sw = switch
+	br = branch
+	ci = commit
+	st = status -sb

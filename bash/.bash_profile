@@ -5,6 +5,7 @@ export XDG_STATE_HOME="$HOME/.local/state"
 mkdir -p "$XDG_STATE_HOME"
 
 export EDITOR=nvim
+export TERMINAL=alacritty
 
 export LESSHISTFILE="$XDG_STATE_HOME/less_history"
 export PYTHON_HISTORY="$XDG_STATE_HOME/python_history"

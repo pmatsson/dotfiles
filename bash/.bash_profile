@@ -24,6 +24,6 @@ export FFMPEG_DATADIR="$XDG_CONFIG_HOME/ffmpeg"
 export WINEPREFIX="$XDG_DATA_HOME/wineprefixes/default"
 export _JAVA_AWT_WM_NONREPARENTING=1
 
-export PATH="$HOME/.local/bin:$XDG_CONFIG_HOME/scripts:$CARGO_HOME/bin:$GOBIN:$HOME/.opencode/bin:$PATH"
+export PATH="$HOME/.local/bin:$XDG_CONFIG_HOME/scripts:$CARGO_HOME/bin:$GOBIN:$PATH"
 
 [ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"

@@ -4,7 +4,7 @@
 sudo dnf install stow
 git clone git@github.com:pmatsson/dotfiles.git ~/git/personal/dotfiles
 rm ~/.bashrc ~/.bash_profile
-cd ~/git/personal/dotfiles && stow --target="$HOME" bash git nvim tmux lazygit scripts i3 gtk alacritty
+cd ~/git/personal/dotfiles && stow --target="$HOME" bash git nvim tmux lazygit scripts i3 gtk alacritty wallpaper
 git clone https://github.com/tmux-plugins/tpm ~/.config/tmux/plugins/tpm
 ```
 

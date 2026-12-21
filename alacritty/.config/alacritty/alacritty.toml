@@ -1,0 +1,66 @@
+# alacritty — onedark, JetBrainsMono Nerd Font
+# Vi mode: Ctrl+Shift+Space (hjkl, w/b, / ? search, v select, y copy, Esc quit)
+
+[font]
+size = 11.0
+
+[font.normal]
+family = "JetBrainsMono Nerd Font Mono"
+style = "Regular"
+
+[window]
+padding = { x = 6, y = 6 }
+dynamic_padding = true
+
+[scrolling]
+history = 100000
+
+[selection]
+save_to_clipboard = true
+
+[cursor]
+vi_mode_style = { shape = "Block", blinking = "Off" }
+
+[colors.primary]
+background = "#282c34"
+foreground = "#abb2bf"
+
+[colors.cursor]
+text = "#282c34"
+cursor = "#61afef"
+
+[colors.vi_mode_cursor]
+text = "#282c34"
+cursor = "#c678dd"
+
+[colors.selection]
+text = "CellForeground"
+background = "#3e4452"
+
+[colors.search.matches]
+foreground = "#282c34"
+background = "#e5c07b"
+
+[colors.search.focused_match]
+foreground = "#282c34"
+background = "#98c379"
+
+[colors.normal]
+black = "#282c34"
+red = "#e06c75"
+green = "#98c379"
+yellow = "#e5c07b"
+blue = "#61afef"
+magenta = "#c678dd"
+cyan = "#56b6c2"
+white = "#abb2bf"
+
+[colors.bright]
+black = "#5c6370"
+red = "#e06c75"
+green = "#98c379"
+yellow = "#e5c07b"
+blue = "#61afef"
+magenta = "#c678dd"
+cyan = "#56b6c2"
+white = "#c8ccd4"

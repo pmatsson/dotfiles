@@ -36,6 +36,9 @@ bindsym $mod+Escape exec --no-startup-id loginctl lock-session
 # compositor: vsync to stop screen tearing
 exec --no-startup-id picom --backend glx --vsync --inactive-dim 0.25
 
+# wallpaper: replace ~/Pictures/wallpaper to change it
+exec_always --no-startup-id feh --no-fehbg --bg-fill ~/Pictures/wallpaper
+
 # tell systemd a graphical session is running (needed by xdg-desktop-portal:
 # dark mode for Firefox/Chromium, file pickers, screen sharing)
 exec --no-startup-id "systemctl --user import-environment DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP && systemctl --user start i3-session.target"

@@ -1,40 +1,37 @@
 gui:
   # icons in file/branch/commit views (needs a nerd font)
   nerdFontsVersion: "3"
-
-  # catppuccin macchiato (blue accent), from catppuccin/lazygit
+  # onedark
   theme:
     activeBorderColor:
-      - "#8aadf4"
+      - "#61afef"
       - bold
     inactiveBorderColor:
-      - "#a5adcb"
+      - "#5c6370"
     searchingActiveBorderColor:
-      - "#eed49f"
+      - "#e5c07b"
     optionsTextColor:
-      - "#8aadf4"
+      - "#61afef"
     selectedLineBgColor:
-      - "#363a4f"
+      - "#3e4452"
     inactiveViewSelectedLineBgColor:
-      - "#6e738d"
+      - "#31353f"
     cherryPickedCommitFgColor:
-      - "#8aadf4"
+      - "#61afef"
     cherryPickedCommitBgColor:
-      - "#494d64"
+      - "#3e4452"
     markedBaseCommitFgColor:
-      - "#8aadf4"
+      - "#61afef"
     markedBaseCommitBgColor:
-      - "#eed49f"
+      - "#e5c07b"
     unstagedChangesColor:
-      - "#ed8796"
+      - "#e06c75"
     defaultFgColor:
-      - "#cad3f5"
-  authorColors:
-    "*": "#b7bdf8"
-
+      - "#abb2bf"
+    authorColors:
+      "*": "#c678dd"
 git:
-  pagers:
-    - pager: delta --dark --paging=never --side-by-side --line-numbers
-
+  diffRenderers:
+    - command: delta --dark --paging=never --side-by-side --line-numbers --syntax-theme=OneHalfDark
 # return straight to lazygit after e.g. editing, no "press enter" step
 promptToReturnFromSubprocess: false

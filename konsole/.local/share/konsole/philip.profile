@@ -7,6 +7,13 @@ Command=/bin/zsh
 Name=philip
 Parent=FALLBACK/
 
+[Interaction Options]
+AutoCopySelectedText=true
+CopyTextAsHTML=false
+MiddleClickPasteMode=1
+TrimLeadingSpacesInSelectedText=true
+TrimTrailingSpacesInSelectedText=true
+
 [Keyboard]
 KeyBindings=default
 

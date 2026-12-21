@@ -1,0 +1,82 @@
+# i3status config — shared between desktop and laptop.
+# Modules that don't exist on a machine (battery, wifi) hide themselves.
+# Colors: onedark
+
+general {
+        colors = true
+        color_good = "#98c379"
+        color_degraded = "#e5c07b"
+        color_bad = "#e06c75"
+        color_separator = "#5c6370"
+        interval = 5
+}
+
+order += "path_exists vpn"
+order += "wireless _first_"
+order += "ethernet _first_"
+order += "volume master"
+order += "cpu_usage"
+order += "memory"
+order += "disk /"
+order += "battery all"
+order += "tztime local"
+
+# Cisco Secure Client tunnel interface exists only while connected
+path_exists vpn {
+        path = "/proc/sys/net/ipv4/conf/cscotun0"
+        format = "VPN"
+        format_down = ""
+}
+
+wireless _first_ {
+        format_up = "W %essid %quality"
+        format_down = ""
+}
+
+ethernet _first_ {
+        format_up = "E %ip"
+        format_down = ""
+}
+
+volume master {
+        format = "VOL %volume"
+        format_muted = "VOL muted"
+        device = "default"
+        mixer = "Master"
+}
+
+cpu_usage {
+        format = "CPU %usage"
+        degraded_threshold = 70
+        max_threshold = 90
+}
+
+memory {
+        format = "MEM %used"
+        threshold_degraded = "2G"
+        threshold_critical = "1G"
+}
+
+disk "/" {
+        format = "DISK %avail"
+        low_threshold = 10
+        threshold_type = "percentage_free"
+}
+
+battery all {
+        format = "%status %percentage %remaining"
+        format_down = ""
+        status_chr = "CHR"
+        status_bat = "BAT"
+        status_unk = "BAT"
+        status_full = "FULL"
+        low_threshold = 15
+        threshold_type = "percentage"
+        integer_battery_capacity = true
+        last_full_capacity = true
+        hide_seconds = true
+}
+
+tztime local {
+        format = "%a %Y-%m-%d %H:%M"
+}

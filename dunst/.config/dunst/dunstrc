@@ -1,0 +1,66 @@
+# dunst — onedark, JetBrainsMono Nerd Font
+# reload after editing: dunstctl reload
+
+[global]
+    monitor = 0
+    follow = mouse
+    origin = top-right
+    offset = (12, 36)
+    width = (200, 400)
+    height = (0, 300)
+    notification_limit = 5
+    gap_size = 6
+    padding = 10
+    horizontal_padding = 12
+    frame_width = 2
+    corner_radius = 0
+    separator_color = frame
+    sort = yes
+    idle_threshold = 120
+
+    font = JetBrainsMono Nerd Font 10
+    markup = full
+    format = "<b>%s</b>\n%b"
+    alignment = left
+    vertical_alignment = center
+    ellipsize = middle
+    show_age_threshold = 60
+    word_wrap = yes
+    stack_duplicates = true
+    show_indicators = yes
+
+    icon_position = left
+    min_icon_size = 32
+    max_icon_size = 48
+
+    progress_bar = true
+    progress_bar_height = 8
+    progress_bar_frame_width = 1
+
+    history_length = 20
+    dmenu = /usr/bin/dmenu -i -p dunst
+    browser = /usr/bin/xdg-open
+    mouse_left_click = do_action, close_current
+    mouse_middle_click = close_all
+    mouse_right_click = close_current
+
+[urgency_low]
+    background = "#282c34"
+    foreground = "#5c6370"
+    frame_color = "#3e4452"
+    highlight = "#5c6370"
+    timeout = 5
+
+[urgency_normal]
+    background = "#282c34"
+    foreground = "#abb2bf"
+    frame_color = "#61afef"
+    highlight = "#61afef"
+    timeout = 8
+
+[urgency_critical]
+    background = "#282c34"
+    foreground = "#abb2bf"
+    frame_color = "#e06c75"
+    highlight = "#e06c75"
+    timeout = 0

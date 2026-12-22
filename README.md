@@ -4,7 +4,7 @@
 sudo dnf install stow
 git clone git@github.com:pmatsson/dotfiles.git ~/git/personal/dotfiles
 rm ~/.bashrc ~/.bash_profile
-cd ~/git/personal/dotfiles && stow --target="$HOME" bash git nvim tmux lazygit scripts i3 gtk alacritty wallpaper
+cd ~/git/personal/dotfiles && stow --target="$HOME" bash git nvim tmux lazygit scripts i3 gtk alacritty wallpaper dunst
 ```
 
 `rm` clears the distro default bash files so stow can link its own.

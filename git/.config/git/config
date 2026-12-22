@@ -5,6 +5,7 @@
 	defaultBranch = main
 [core]
 	autocrlf = input
+	pager = delta
 [alias]
 	co = checkout
 	unstage = restore --staged
@@ -13,3 +14,24 @@
 	br = branch
 	ci = commit
 	st = status -sb
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	line-numbers = true
+	syntax-theme = OneHalfDark
+[pull]
+	rebase = true
+[push]
+	autoSetupRemote = true
+[fetch]
+	prune = true
+[rebase]
+	autoStash = true
+[merge]
+	conflictstyle = zdiff3
+[diff]
+	algorithm = histogram
+	colorMoved = default
+[rerere]
+	enabled = true

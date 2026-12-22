@@ -24,6 +24,11 @@ export PARALLEL_HOME="$XDG_CONFIG_HOME/parallel"
 export FFMPEG_DATADIR="$XDG_CONFIG_HOME/ffmpeg"
 export WINEPREFIX="$XDG_DATA_HOME/wineprefixes/default"
 export _JAVA_AWT_WM_NONREPARENTING=1
+
+# fzf lists files with fd: skips .git and anything in .gitignore
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
 command -v chromium-browser >/dev/null && export CHROME_BIN="$(command -v chromium-browser)"
 
 export PATH="$HOME/.local/bin:$XDG_CONFIG_HOME/scripts:$CARGO_HOME/bin:$GOBIN:$PATH"

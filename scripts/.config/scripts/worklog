@@ -1,0 +1,276 @@
+#!/usr/bin/env python3
+"""worklog: commits and Claude Code sessions for a date range, for time reporting.
+
+  worklog                    today
+  worklog yesterday
+  worklog DATE               one day
+  worklog DATE END           DATE through END (both inclusive)
+  worklog weekof [DATE]      Monday-Sunday week containing DATE (default: today)
+
+Dates are YYYY-MM-DD, today or yesterday.
+Options: --root DIR (repeatable, default ~/git/work), --idle MINUTES (default 15).
+
+Reads git history and existing Claude Code transcripts only. Nothing is
+tracked live and no windows or applications are watched.
+"""
+
+import argparse
+import datetime as dt
+import json
+import os
+import subprocess
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+MAX_DEPTH = 6
+SKIP_DIRS = {"node_modules", "target", "venv", "__pycache__", "vendor"}
+
+
+def die(msg):
+    sys.exit(f"worklog: {msg}")
+
+
+def parse_date(text, today):
+    if text == "today":
+        return today
+    if text == "yesterday":
+        return today - dt.timedelta(days=1)
+    try:
+        return dt.date.fromisoformat(text)
+    except ValueError:
+        die(f"bad date {text!r} (use YYYY-MM-DD, today or yesterday)")
+
+
+def local_midnight_ts(day):
+    return dt.datetime(day.year, day.month, day.day).astimezone().timestamp()
+
+
+def fmt_dur(seconds):
+    h, m = divmod(round(seconds / 60), 60)
+    return f"{h}h{m:02d}m" if h else f"{m}m"
+
+
+def home_short(path):
+    home = str(Path.home())
+    if path == home or path.startswith(home + "/"):
+        return "~" + path[len(home):]
+    return path
+
+
+def git(repo, *args):
+    r = subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else ""
+
+
+def find_repos(roots):
+    repos = set()
+    for base in roots:
+        for dirpath, dirnames, filenames in os.walk(base):
+            if ".git" in dirnames or ".git" in filenames:
+                repos.add(dirpath)
+                dirnames[:] = []
+                continue
+            depth = dirpath[len(base):].count(os.sep)
+            dirnames[:] = [
+                d for d in dirnames
+                if not d.startswith(".") and d not in SKIP_DIRS and depth < MAX_DEPTH
+            ]
+    return sorted(repos)
+
+
+def make_labeler(roots, repos):
+    longest_first = sorted(repos, key=len, reverse=True)
+
+    def rel(path):
+        for root in roots:
+            if path.startswith(root + "/"):
+                return path[len(root) + 1:]
+        return home_short(path)
+
+    def label(path):
+        if not path:
+            return "(unknown)"
+        for repo in longest_first:
+            if path == repo or path.startswith(repo + "/"):
+                return rel(repo)
+        return home_short(path)
+
+    return label
+
+
+def collect_commits(repos, start_ts, end_ts):
+    seen, commits = set(), []
+    for repo in repos:
+        name = git(repo, "config", "user.name").strip()
+        email = git(repo, "config", "user.email").strip()
+        authors = [a for a in (name, email) if a]
+        if not authors:
+            continue
+        args = ["log", "HEAD", "--branches", "--remotes", "--no-merges", "-F"]
+        args += [f"--author={a}" for a in authors]
+        args.append("--format=%H%x1f%at%x1f%s")
+        for line in git(repo, *args).splitlines():
+            sha, ts, subject = line.split("\x1f", 2)
+            if sha in seen:
+                continue
+            when = int(ts)
+            if start_ts <= when < end_ts:
+                seen.add(sha)
+                commits.append({"repo": repo, "ts": when, "sha": sha[:8], "subject": subject})
+    return commits
+
+
+def parse_ts(text):
+    return dt.datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp()
+
+
+def is_prompt(o):
+    """A typed prompt from you, not a tool result or injected metadata."""
+    if o.get("type") != "user" or o.get("isMeta"):
+        return False
+    content = o.get("message", {}).get("content")
+    if isinstance(content, str):
+        return True
+    return isinstance(content, list) and any(
+        isinstance(b, dict) and b.get("type") == "text" for b in content
+    )
+
+
+def collect_sessions(start_ts, end_ts, idle_s):
+    """Return {date: {session_id: stats}} built from transcript timestamps."""
+    config = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude"))
+    days = defaultdict(dict)
+    for path in sorted((config / "projects").glob("*/*.jsonl")):
+        title, events = None, []
+        for line in path.open(encoding="utf-8", errors="replace"):
+            try:
+                o = json.loads(line)
+            except ValueError:
+                continue
+            if o.get("type") == "ai-title" and o.get("aiTitle"):
+                title = o["aiTitle"]
+            if not o.get("timestamp"):
+                continue
+            t = parse_ts(o["timestamp"])
+            if start_ts <= t < end_ts:
+                events.append((t, is_prompt(o), o.get("cwd") or ""))
+        if not events:
+            continue
+        events.sort(key=lambda e: e[0])
+        sid = path.stem
+        for i, (t, prompt, cwd) in enumerate(events):
+            day = dt.datetime.fromtimestamp(t).date()
+            st = days[day].setdefault(sid, {
+                "first": t, "last": t, "active": 0.0, "prompts": 0,
+                "cwd": cwd, "title": title,
+            })
+            st["last"] = t
+            st["prompts"] += prompt
+            if not st["cwd"] and cwd:
+                st["cwd"] = cwd
+            if i + 1 < len(events):
+                gap = events[i + 1][0] - t
+                if gap <= idle_s:
+                    st["active"] += gap
+    return days
+
+
+def clock(ts):
+    return dt.datetime.fromtimestamp(ts).strftime("%H:%M")
+
+
+def main():
+    today = dt.date.today()
+    ap = argparse.ArgumentParser(
+        description="Commits and Claude Code sessions for a date range.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=__doc__.split("Options:")[0].strip() if __doc__ else None,
+    )
+    ap.add_argument("words", nargs="*", help="[today|yesterday|DATE [END]|weekof [DATE]]")
+    ap.add_argument("--root", action="append", help="directory to scan for repos (repeatable, default ~/git/work)")
+    ap.add_argument("--idle", type=float, default=15, help="idle minutes that end an active stretch")
+    args = ap.parse_args()
+
+    words = args.words
+    if not words:
+        start = end = today
+    elif words[0] == "weekof":
+        if len(words) > 2:
+            die("usage: worklog weekof [DATE]")
+        anchor = parse_date(words[1], today) if len(words) == 2 else today
+        start = anchor - dt.timedelta(days=anchor.weekday())
+        end = start + dt.timedelta(days=6)
+    elif len(words) == 1:
+        start = end = parse_date(words[0], today)
+    elif len(words) == 2:
+        start, end = parse_date(words[0], today), parse_date(words[1], today)
+    else:
+        die("usage: worklog [today|yesterday|DATE [END]|weekof [DATE]]")
+    if end < start:
+        die("end date is before start date")
+
+    roots = [os.path.expanduser(r).rstrip("/") for r in (args.root or ["~/git/work"])]
+    repos = find_repos(roots)
+    label = make_labeler(roots, repos)
+    start_ts = local_midnight_ts(start)
+    end_ts = local_midnight_ts(end + dt.timedelta(days=1))
+
+    commits = collect_commits(repos, start_ts, end_ts)
+    sessions = collect_sessions(start_ts, end_ts, args.idle * 60)
+
+    print(f"Worklog {start:%a %Y-%m-%d} to {end:%a %Y-%m-%d}  ({len(repos)} repos scanned)\n")
+    if not commits and not sessions:
+        print("No commits or Claude sessions in this range.")
+        return
+
+    commits_by_day = defaultdict(list)
+    for c in commits:
+        commits_by_day[dt.datetime.fromtimestamp(c["ts"]).date()].append(c)
+
+    def session_label(st):
+        cwd = st["cwd"]
+        if not cwd:
+            return "(unknown)"
+        return label(cwd)
+
+    for day in sorted(set(commits_by_day) | set(sessions)):
+        print(f"{day:%a %Y-%m-%d}")
+        for c in sorted(commits_by_day[day], key=lambda c: c["ts"]):
+            print(f"  {clock(c['ts'])}  commit  {label(c['repo']):<28} {c['sha']}  {c['subject']}")
+        for st in sorted(sessions.get(day, {}).values(), key=lambda s: s["first"]):
+            print(
+                f"  {clock(st['first'])}-{clock(st['last'])}  claude  {session_label(st):<28} "
+                f"{fmt_dur(st['active'])} active, {st['prompts']} prompts"
+                + (f'  "{st["title"]}"' if st["title"] else "")
+            )
+        print()
+
+    commit_count = Counter()
+    for c in commits:
+        commit_count[label(c["repo"])] += 1
+    active = defaultdict(float)
+    prompts = Counter()
+    session_ids = set()
+    for day_sessions in sessions.values():
+        for sid, st in day_sessions.items():
+            session_ids.add(sid)
+            p = session_label(st)
+            active[p] += st["active"]
+            prompts[p] += st["prompts"]
+
+    projects = sorted(set(commit_count) | set(active), key=lambda p: (-commit_count[p], -active[p], p))
+    width = max([len("Project")] + [len(p) for p in projects]) + 2
+    print("Summary")
+    print(f"  {'Project':<{width}}{'Commits':>8}{'Claude active':>15}{'Prompts':>9}")
+    for p in projects:
+        print(f"  {p:<{width}}{commit_count[p]:>8}{fmt_dur(active[p]):>15}{prompts[p]:>9}")
+    total_active = sum(active.values())
+    print(f"  {'Total':<{width}}{len(commits):>8}{fmt_dur(total_active):>15}{sum(prompts.values()):>9}")
+    print(f"\n  {len(session_ids)} Claude sessions. Claude active time is estimated from transcript")
+    print(f"  timestamps; gaps over {args.idle:g} min are not counted. Commits are yours in each")
+    print("  repo (git user.name/email), on any local branch or remote, merges excluded.")
+
+
+if __name__ == "__main__":
+    main()

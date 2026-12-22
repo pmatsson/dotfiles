@@ -12,7 +12,7 @@ cd ~/git/personal/dotfiles && stow --target="$HOME" bash git nvim tmux lazygit s
 ## fedora (i3)
 
 ```sh
-sudo dnf install neovim fzf python3-i3ipc picom alacritty lazygit git-delta
+sudo dnf install neovim fzf python3-i3ipc picom alacritty lazygit git-delta maim xclip
 gsettings set org.gnome.desktop.interface color-scheme prefer-dark
 gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark
 ```

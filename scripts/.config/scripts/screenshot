@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# screenshot: take a screenshot with maim.
+#
+#   screenshot          drag a box or click a window, copy to clipboard
+#   screenshot save     drag a box or click a window, save to ~/Pictures/screenshots
+#   screenshot full     whole screen, copy to clipboard
+#
+# Escape cancels a selection; the clipboard is left untouched.
+set -Eeuo pipefail
+
+DIR="${XDG_PICTURES_DIR:-$HOME/Pictures}/screenshots"
+mode="${1:-region}"
+
+tmp="$(mktemp --suffix=.png)"
+trap 'rm -f "$tmp"' EXIT
+
+case "$mode" in
+region | save) maim -s "$tmp" || exit 0 ;;
+full) maim "$tmp" ;;
+*)
+	echo "usage: screenshot [save|full]" >&2
+	exit 2
+	;;
+esac
+
+if [ "$mode" = save ]; then
+	mkdir -p "$DIR"
+	file="$DIR/$(date +%F_%H-%M-%S).png"
+	mv "$tmp" "$file"
+	notify-send -i "$file" "Screenshot saved" "$file"
+else
+	xclip -selection clipboard -t image/png -i "$tmp"
+	notify-send -i camera-photo "Screenshot copied" "Paste with Ctrl+V"
+fi

@@ -64,11 +64,6 @@ bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOU
 bindsym XF86MonBrightnessUp exec --no-startup-id brightnessctl set 5%+
 bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl set 5%-
 
-# screenshots (scripts/screenshot): region to clipboard, region to file, full screen to clipboard
-bindsym $mod+Shift+s exec --no-startup-id ~/.config/scripts/screenshot
-bindsym $mod+Ctrl+s exec --no-startup-id ~/.config/scripts/screenshot save
-bindsym $mod+Ctrl+Shift+s exec --no-startup-id ~/.config/scripts/screenshot full
-
 # Use Mouse+$mod to drag floating windows to their wanted position
 floating_modifier $mod
 

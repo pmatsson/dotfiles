@@ -22,6 +22,11 @@ save_to_clipboard = true
 [cursor]
 vi_mode_style = { shape = "Block", blinking = "Off" }
 
+[[keyboard.bindings]]
+key = "Escape"
+mode = "Vi"
+action = "ToggleViMode"
+
 [colors.primary]
 background = "#282c34"
 foreground = "#abb2bf"

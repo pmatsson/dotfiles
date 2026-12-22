@@ -4,7 +4,7 @@
 sudo dnf install stow
 git clone git@github.com:pmatsson/dotfiles.git ~/git/personal/dotfiles
 rm ~/.bashrc ~/.bash_profile
-cd ~/git/personal/dotfiles && stow --target="$HOME" bash git nvim tmux lazygit scripts i3 gtk alacritty wallpaper dunst
+cd ~/git/personal/dotfiles && stow --target="$HOME" bash git nvim tmux lazygit scripts i3 gtk alacritty wallpaper dunst picom
 ```
 
 `rm` clears the distro default bash files so stow can link its own.
@@ -12,7 +12,9 @@ cd ~/git/personal/dotfiles && stow --target="$HOME" bash git nvim tmux lazygit s
 ## fedora (i3)
 
 ```sh
-sudo dnf install neovim fzf python3-i3ipc picom alacritty lazygit git-delta maim xclip
+sudo dnf install neovim fzf python3-i3ipc picom alacritty lazygit git-delta maim xclip \
+  dmenu dunst feh xss-lock i3lock dex-autostart network-manager-applet brightnessctl \
+  xfce-polkit ripgrep fd-find zoxide autossh
 gsettings set org.gnome.desktop.interface color-scheme prefer-dark
 gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark
 ```

@@ -4,24 +4,27 @@
 sudo dnf install stow
 git clone git@github.com:pmatsson/dotfiles.git ~/git/personal/dotfiles
 rm ~/.bashrc ~/.bash_profile
-cd ~/git/personal/dotfiles && stow --target="$HOME" bash git nvim tmux lazygit scripts i3 gtk alacritty wallpaper dunst picom
+cd ~/git/personal/dotfiles && stow --no-folding --target="$HOME" bash git nvim tmux lazygit scripts sway gtk alacritty wallpaper mako
 ```
 
 `rm` clears the distro default bash files so stow can link its own.
+`--no-folding` keeps apps from writing into the repo.
 
-## fedora (i3)
+## fedora sway spin
 
 ```sh
-sudo dnf install neovim fzf python3-i3ipc picom alacritty lazygit git-delta maim xclip \
-  dmenu dunst feh xss-lock i3lock dex-autostart network-manager-applet brightnessctl \
-  xfce-polkit ripgrep fd-find zoxide autossh
+sudo dnf install neovim fzf python3-i3ipc alacritty lazygit git-delta \
+  sway swaybg swayidle swaylock waybar wmenu fuzzel grim slurp jq wl-clipboard \
+  xdg-desktop-portal-wlr xdg-desktop-portal-gtk sway-systemd mako \
+  network-manager-applet brightnessctl xfce-polkit ripgrep fd-find zoxide autossh
 gsettings set org.gnome.desktop.interface color-scheme prefer-dark
 gsettings set org.gnome.desktop.interface gtk-theme Adwaita-dark
 ```
 
-`python3-i3ipc` is for `scripts/autotiling`. The i3 config starts
-`i3-session.target` so xdg-desktop-portal runs (dark mode in browsers,
-file pickers, screen sharing).
+`python3-i3ipc` is for `scripts/autotiling`.
+
+From the old i3 setup: `stow -D --target="$HOME" i3 picom dunst` on a checkout
+that still has them, before stowing `sway`.
 
 ## font
 

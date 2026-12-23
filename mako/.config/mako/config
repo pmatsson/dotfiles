@@ -1,0 +1,39 @@
+# onedark, reload: makoctl reload
+
+font=JetBrainsMono Nerd Font 10
+anchor=top-right
+outer-margin=36,12
+margin=6
+padding=10,12
+width=400
+height=300
+max-visible=5
+border-size=2
+border-radius=0
+
+background-color=#282c34
+text-color=#abb2bf
+border-color=#61afef
+progress-color=over #3e4452
+
+markup=1
+format=<b>%s</b>\n%b
+icons=1
+icon-location=left
+max-icon-size=48
+
+default-timeout=8000
+max-history=20
+
+on-button-left=invoke-default-action
+on-button-middle=dismiss-all
+on-button-right=dismiss
+
+[urgency=low]
+text-color=#5c6370
+border-color=#3e4452
+default-timeout=5000
+
+[urgency=critical]
+border-color=#e06c75
+default-timeout=0

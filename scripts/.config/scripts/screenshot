@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# screenshot: take a screenshot with maim.
+# screenshot: take a screenshot with grim + slurp.
 #
 #   screenshot          drag a box or click a window, copy to clipboard
 #   screenshot save     drag a box or click a window, save to ~/Pictures/screenshots
-#   screenshot full     whole screen, copy to clipboard
+#   screenshot full     focused output, copy to clipboard
 #
 # Escape cancels a selection; the clipboard is left untouched.
 set -Eeuo pipefail
@@ -14,9 +14,17 @@ mode="${1:-region}"
 tmp="$(mktemp --suffix=.png)"
 trap 'rm -f "$tmp"' EXIT
 
+# visible windows, so a click selects one
+windows() {
+	swaymsg -t get_tree | jq -r '.. | select(.pid? and .visible?) | .rect | "\(.x),\(.y) \(.width)x\(.height)"'
+}
+
 case "$mode" in
-region | save) maim -s "$tmp" || exit 0 ;;
-full) maim "$tmp" ;;
+region | save)
+	geom="$(windows | slurp)" || exit 0
+	grim -g "$geom" "$tmp"
+	;;
+full) grim -o "$(swaymsg -t get_outputs | jq -r '.[] | select(.focused) | .name')" "$tmp" ;;
 *)
 	echo "usage: screenshot [save|full]" >&2
 	exit 2
@@ -29,6 +37,6 @@ if [ "$mode" = save ]; then
 	mv "$tmp" "$file"
 	notify-send -i "$file" "Screenshot saved" "$file"
 else
-	xclip -selection clipboard -t image/png -i "$tmp"
+	wl-copy -t image/png <"$tmp"
 	notify-send -i camera-photo "Screenshot copied" "Paste with Ctrl+V"
 fi

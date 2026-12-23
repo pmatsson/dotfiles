@@ -1,0 +1,179 @@
+set $mod Mod4
+
+font JetBrainsMono Nerd Font 10
+
+# fedora: sway-systemd session, portals, autostart
+include /etc/sway/config.d/*
+
+# lock after 10 min idle and before sleep, screens off after 15
+exec swayidle -w \
+    timeout 600 'swaylock -f -c 282c34' \
+    timeout 900 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
+    before-sleep 'swaylock -f -c 282c34' \
+    lock 'swaylock -f -c 282c34'
+
+# lock
+bindsym $mod+Escape exec loginctl lock-session
+
+# wallpaper
+output * bg ~/Pictures/wallpaper fill
+
+# monitors (swaymsg -t get_outputs)
+# output DP-1 mode 2560x1440@144Hz position 0 0
+# output eDP-1 scale 1.25
+
+# notifications
+exec mako
+bindsym $mod+n exec makoctl dismiss
+bindsym $mod+Shift+n exec makoctl restore
+
+# input devices (swaymsg -t get_inputs)
+input type:keyboard xkb_layout se
+input type:touchpad natural_scroll enabled
+
+# split new windows along the longer side
+exec ~/.config/scripts/autotiling
+
+# network tray icon
+exec nm-applet --indicator
+
+# polkit agent
+exec /usr/libexec/xfce-polkit
+
+# volume
+bindsym XF86AudioRaiseVolume exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 10%+
+bindsym XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 10%-
+bindsym XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindsym XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+
+# brightness
+bindsym XF86MonBrightnessUp exec brightnessctl set 5%+
+bindsym XF86MonBrightnessDown exec brightnessctl set 5%-
+
+floating_modifier $mod
+
+# start a terminal
+bindsym $mod+Return exec alacritty
+
+# kill focused window
+bindsym $mod+Shift+q kill
+
+# launchers: commands, apps
+set $wmenu_opts -i -N 282c34 -n abb2bf -S 61afef -s 282c34 -f 'JetBrainsMono Nerd Font 10'
+bindsym $mod+d exec "wmenu-run $wmenu_opts"
+bindsym $mod+Shift+d exec fuzzel
+
+# change focus
+bindsym $mod+h focus left
+bindsym $mod+j focus down
+bindsym $mod+k focus up
+bindsym $mod+l focus right
+
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+
+# move focused window
+bindsym $mod+Shift+h move left
+bindsym $mod+Shift+j move down
+bindsym $mod+Shift+k move up
+bindsym $mod+Shift+l move right
+
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+
+# split in horizontal orientation
+bindsym $mod+b split h
+
+# split in vertical orientation
+bindsym $mod+v split v
+
+# enter fullscreen mode for the focused container
+bindsym $mod+f fullscreen toggle
+
+# change container layout (stacked, tabbed, toggle split)
+bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+e layout toggle split
+
+# toggle tiling / floating
+bindsym $mod+Shift+space floating toggle
+
+# change focus between tiling / floating windows
+bindsym $mod+space focus mode_toggle
+
+# focus the parent container
+bindsym $mod+a focus parent
+
+# switch to workspace
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+
+# move focused container to workspace
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+bindsym $mod+Shift+5 move container to workspace number 5
+bindsym $mod+Shift+6 move container to workspace number 6
+bindsym $mod+Shift+7 move container to workspace number 7
+bindsym $mod+Shift+8 move container to workspace number 8
+bindsym $mod+Shift+9 move container to workspace number 9
+bindsym $mod+Shift+0 move container to workspace number 10
+
+# reload the configuration file
+bindsym $mod+Shift+c reload
+# exit sway
+bindsym $mod+Shift+e exec "swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'"
+
+# resize mode
+mode "resize" {
+        bindsym h resize shrink width 10 px or 10 ppt
+        bindsym j resize grow height 10 px or 10 ppt
+        bindsym k resize shrink height 10 px or 10 ppt
+        bindsym l resize grow width 10 px or 10 ppt
+
+        bindsym Left resize shrink width 10 px or 10 ppt
+        bindsym Down resize grow height 10 px or 10 ppt
+        bindsym Up resize shrink height 10 px or 10 ppt
+        bindsym Right resize grow width 10 px or 10 ppt
+
+        bindsym Return mode "default"
+        bindsym Escape mode "default"
+        bindsym $mod+r mode "default"
+}
+
+bindsym $mod+r mode "resize"
+
+# no idle lock while fullscreen
+for_window [all] inhibit_idle fullscreen
+
+# thin borders, no title bars
+default_border pixel 3
+default_floating_border pixel 3
+hide_edge_borders smart
+
+# space between windows
+gaps inner 8
+
+# onedark
+# class                 border  bground text    indicator child_border
+client.focused          #61afef #61afef #282c34 #98c379   #61afef
+client.focused_inactive #3e4452 #3e4452 #abb2bf #3e4452   #3e4452
+client.unfocused        #282c34 #282c34 #5c6370 #282c34   #282c34
+client.urgent           #e06c75 #e06c75 #282c34 #e06c75   #e06c75
+
+bar {
+  swaybar_command waybar
+}

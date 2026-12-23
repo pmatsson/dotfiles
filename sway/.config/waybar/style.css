@@ -1,0 +1,108 @@
+/* onedark */
+
+* {
+  font-family: "JetBrainsMono Nerd Font";
+  font-size: 13px;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+}
+
+window#waybar {
+  background: #282c34;
+  color: #abb2bf;
+}
+
+tooltip {
+  background: #282c34;
+  border: 1px solid #3e4452;
+}
+
+tooltip label {
+  color: #abb2bf;
+}
+
+#workspaces button {
+  padding: 0 8px;
+  color: #5c6370;
+  background: transparent;
+}
+
+#workspaces button:hover {
+  background: #3e4452;
+  box-shadow: none;
+}
+
+#workspaces button.visible {
+  color: #abb2bf;
+  background: #3e4452;
+}
+
+#workspaces button.focused {
+  color: #282c34;
+  background: #61afef;
+}
+
+#workspaces button.urgent {
+  color: #282c34;
+  background: #e06c75;
+}
+
+#mode {
+  padding: 0 8px;
+  color: #282c34;
+  background: #c678dd;
+}
+
+#custom-vpn,
+#network,
+#pulseaudio,
+#cpu,
+#memory,
+#disk,
+#battery,
+#clock,
+#tray {
+  padding: 0 10px;
+}
+
+#network,
+#pulseaudio,
+#cpu,
+#memory,
+#disk,
+#battery,
+#clock,
+#tray {
+  border-left: 1px solid #3e4452;
+}
+
+#custom-vpn,
+#network {
+  color: #98c379;
+}
+
+#pulseaudio.muted {
+  color: #e5c07b;
+}
+
+#cpu.warning,
+#memory.warning {
+  color: #e5c07b;
+}
+
+#cpu.critical,
+#memory.critical,
+#disk.critical,
+#battery.critical:not(.charging) {
+  color: #e06c75;
+}
+
+#battery.charging,
+#battery.full {
+  color: #98c379;
+}
+
+#tray > .needs-attention {
+  background: #e06c75;
+}

@@ -1,0 +1,89 @@
+{
+  "layer": "top",
+  "position": "bottom",
+  "height": 24,
+  "spacing": 0,
+
+  "modules-left": ["sway/workspaces", "sway/mode"],
+  "modules-right": [
+    "custom/vpn",
+    "network",
+    "pulseaudio",
+    "cpu",
+    "memory",
+    "disk",
+    "battery",
+    "clock",
+    "tray"
+  ],
+
+  "sway/workspaces": {
+    "disable-scroll": true
+  },
+
+  "sway/mode": {
+    "format": "{}"
+  },
+
+  // Cisco Secure Client tunnel
+  "custom/vpn": {
+    "exec": "test -e /proc/sys/net/ipv4/conf/cscotun0 && echo VPN || true",
+    "interval": 5,
+    "tooltip": false
+  },
+
+  "network": {
+    "format-wifi": "W {essid} {signalStrength}%",
+    "format-ethernet": "E {ipaddr}",
+    "format-linked": "E no ip",
+    "format-disconnected": "",
+    "tooltip-format": "{ifname} {ipaddr}/{cidr} via {gwaddr}",
+    "on-click": "nm-connection-editor"
+  },
+
+  "pulseaudio": {
+    "format": "VOL {volume}%",
+    "format-muted": "VOL muted",
+    "scroll-step": 5,
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "tooltip-format": "{desc}"
+  },
+
+  "cpu": {
+    "format": "CPU {usage}%",
+    "interval": 5,
+    "states": { "warning": 70, "critical": 90 }
+  },
+
+  "memory": {
+    "format": "MEM {used:0.1f}G",
+    "interval": 5,
+    "states": { "warning": 80, "critical": 90 },
+    "tooltip-format": "{used:0.1f}G of {total:0.1f}G used, swap {swapUsed:0.1f}G"
+  },
+
+  "disk": {
+    "format": "DISK {free}",
+    "path": "/",
+    "interval": 60,
+    "states": { "critical": 90 }
+  },
+
+  "battery": {
+    "format": "BAT {capacity}% {time}",
+    "format-charging": "CHR {capacity}% {time}",
+    "format-plugged": "CHR {capacity}%",
+    "format-full": "FULL",
+    "format-time": "{H}:{m}",
+    "states": { "critical": 15 }
+  },
+
+  "clock": {
+    "format": "{:%a %Y-%m-%d %H:%M}",
+    "tooltip-format": "<tt>{calendar}</tt>"
+  },
+
+  "tray": {
+    "spacing": 8
+  }
+}

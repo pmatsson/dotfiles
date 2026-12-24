@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Render the swaylock background: amber CRT terminal, scanlines, glow.
+# Usage: mklockscreen [out.png]   (default ~/Pictures/lock.png, stowed from the repo)
+# The middle of the screen is left empty for swaylock's ring.
+set -euo pipefail
+
+out=${1:-$HOME/Pictures/lock.png}
+W=3840 H=2400            # 1920x1200 @2x; swaylock fills other sizes
+font=$(fc-match -f '%{file}' 'JetBrainsMono Nerd Font Mono:style=Bold')
+# drawn in grayscale, then mapped onto one phosphor ramp: black -> amber -> hot
+# gold. One hue keeps gradients smooth in a 256-color PNG (small, no banding).
+bright='gray70' dim='gray42'
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+banner='██╗      ██████╗  ██████╗██╗  ██╗███████╗██████╗
+██║     ██╔═══██╗██╔════╝██║ ██╔╝██╔════╝██╔══██╗
+██║     ██║   ██║██║     █████╔╝ █████╗  ██║  ██║
+██║     ██║   ██║██║     ██╔═██╗ ██╔══╝  ██║  ██║
+███████╗╚██████╔╝╚██████╗██║  ██╗███████╗██████╔╝
+╚══════╝ ╚═════╝  ╚═════╝╚═╝  ╚═╝╚══════╝╚═════╝ '
+
+title=" $(id -un)@$(hostname -s) "
+. /etc/os-release
+footer=" ${ID} ${VERSION_ID} · sway "
+m=90                     # frame inset
+
+
+# text layer: terminal-window frame with title and footer cut into the border
+magick -size ${W}x${H} xc:none -font "$font" \
+    -fill none -stroke gray45 -strokewidth 3 \
+    -draw "roundrectangle $m,$m $((W-m)),$((H-m)) 24,24" -stroke none \
+    -undercolor gray2 -pointsize 34 \
+    -fill gray60 -gravity northwest -annotate +160+$((m-22)) "$title" \
+    -fill gray48 -gravity southeast -annotate +160+$((m-22)) "$footer" \
+    +undercolor \
+    -fill "$bright" -pointsize 56 -gravity center -interline-spacing -13 -annotate +0-580 "$banner" -interline-spacing 0 \
+    "$tmp/text.png"
+
+# scanlines: every 4th pair of rows darkened
+magick -size 1x4 xc:white -fill '#9a9a9a' -draw 'point 0,2 point 0,3' \
+    -write mpr:line +delete -size ${W}x${H} tile:mpr:line "$tmp/scan.png"
+
+# background with faint radial falloff, glow, text, scanlines, vignette
+magick -size ${W}x${H} radial-gradient:gray8-gray4 \
+    \( "$tmp/text.png" -blur 0x18 -channel A -evaluate multiply 0.9 +channel \) -compose screen -composite \
+    "$tmp/text.png" -compose over -composite \
+    "$tmp/scan.png" -compose multiply -composite \
+    \( -size ${W}x${H} radial-gradient:white-gray55 \) -compose multiply -composite \
+    -colorspace gray -depth 8 \
+    \( -size 1x180 gradient:black-'#ffb000' -size 1x76 gradient:'#ffb000'-'#fff0c0' -append \) -clut \
+    -strip PNG8:"$out"
+
+echo "wrote $out"

@@ -18,3 +18,4 @@ command -v zoxide >/dev/null && eval "$(zoxide init bash)"
 
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
 [ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"
+export LC_TIME=en_GB.UTF-8

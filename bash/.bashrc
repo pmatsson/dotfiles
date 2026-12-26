@@ -8,7 +8,6 @@ HISTFILESIZE=1000000
 HISTCONTROL=ignoreboth
 shopt -s histappend autocd globstar checkwinsize
 
-set -o vi
 stty -ixon
 
 [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/shell/alias" ] && . "${XDG_CONFIG_HOME:-$HOME/.config}/shell/alias"

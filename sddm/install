@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Install the amber sddm theme and make it current. Run with sudo.
+# sddm runs as its own user and can't read $HOME, so files are copied, not stowed.
+set -euo pipefail
+
+[ "$(id -u)" -eq 0 ] || { echo "run with sudo" >&2; exit 1; }
+src=$(cd "$(dirname "$0")" && pwd)/amber
+dest=/usr/share/sddm/themes/amber
+home=$(getent passwd "${SUDO_USER:-root}" | cut -d: -f6)
+font=$home/.local/share/fonts/JetBrainsMonoNerdFont/JetBrainsMonoNerdFontMono-Regular.ttf
+
+# check before removing the old theme, so a failure can't leave sddm without one
+for f in "$src"/{Main.qml,metadata.desktop,theme.conf,background.png} "$font"; do
+    [ -f "$f" ] || { echo "missing $f" >&2; exit 1; }
+done
+
+rm -rf "$dest"
+install -d "$dest/fonts"
+install -m 644 "$src"/{Main.qml,metadata.desktop,theme.conf,background.png} "$dest"
+install -m 644 "$font" "$dest/fonts"
+
+install -d /etc/sddm.conf.d
+# drop the file older versions of this script wrote, but only if it is still exactly that
+old=/etc/sddm.conf.d/theme.conf
+[ "$(cat "$old" 2>/dev/null)" = "$(printf '[Theme]\nCurrent=amber')" ] && rm "$old"
+printf '[Theme]\nCurrent=amber\n' > /etc/sddm.conf.d/amber.conf
+echo "installed $dest; current theme: amber"

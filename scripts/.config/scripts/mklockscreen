@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
-# Render the swaylock background: amber CRT terminal, scanlines, glow.
-# Usage: mklockscreen [out.png]   (default ~/Pictures/lock.png, stowed from the repo)
-# The middle of the screen is left empty for swaylock's ring.
+# Render the amber CRT backgrounds for swaylock and the sddm theme.
+# Usage: mklockscreen [lock|login] [out.png]
+#   lock  -> ~/Pictures/lock.png (stowed from the repo), middle left for the ring
+#   login -> <repo>/sddm/amber/background.png, middle left for the login form
 set -euo pipefail
 
-out=${1:-$HOME/Pictures/lock.png}
+mode=${1:-lock}
+repo=$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd)
+case $mode in
+    lock)  out=${2:-$HOME/Pictures/lock.png} ;;
+    login) out=${2:-$repo/sddm/amber/background.png} ;;
+    *)     echo "usage: mklockscreen [lock|login] [out.png]" >&2; exit 1 ;;
+esac
 W=3840 H=2400            # 1920x1200 @2x; swaylock fills other sizes
 font=$(fc-match -f '%{file}' 'JetBrainsMono Nerd Font Mono:style=Bold')
 # drawn in grayscale, then mapped onto one phosphor ramp: black -> amber -> hot
@@ -13,18 +20,28 @@ bright='gray70' dim='gray42'
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-banner='██╗      ██████╗  ██████╗██╗  ██╗███████╗██████╗
+lock_banner='██╗      ██████╗  ██████╗██╗  ██╗███████╗██████╗
 ██║     ██╔═══██╗██╔════╝██║ ██╔╝██╔════╝██╔══██╗
 ██║     ██║   ██║██║     █████╔╝ █████╗  ██║  ██║
 ██║     ██║   ██║██║     ██╔═██╗ ██╔══╝  ██║  ██║
 ███████╗╚██████╔╝╚██████╗██║  ██╗███████╗██████╔╝
 ╚══════╝ ╚═════╝  ╚═════╝╚═╝  ╚═╝╚══════╝╚═════╝ '
 
-title=" $(id -un)@$(hostname -s) "
-. /etc/os-release
-footer=" ${ID} ${VERSION_ID} · sway "
-m=90                     # frame inset
+login_banner='██╗      ██████╗  ██████╗ ██╗███╗   ██╗
+██║     ██╔═══██╗██╔════╝ ██║████╗  ██║
+██║     ██║   ██║██║  ███╗██║██╔██╗ ██║
+██║     ██║   ██║██║   ██║██║██║╚██╗██║
+███████╗╚██████╔╝╚██████╔╝██║██║ ╚████║
+╚══════╝ ╚═════╝  ╚═════╝ ╚═╝╚═╝  ╚═══╝'
 
+. /etc/os-release
+if [ "$mode" = lock ]; then
+    banner=$lock_banner title=" $(id -un)@$(hostname -s) " footer=" ${ID} ${VERSION_ID} · sway "
+else
+    # the theme draws session and power controls in the bottom-right corner
+    banner=$login_banner title=" $(hostname -s) " footer=""
+fi
+m=90                     # frame inset
 
 # text layer: terminal-window frame with title and footer cut into the border
 magick -size ${W}x${H} xc:none -font "$font" \

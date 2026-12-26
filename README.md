@@ -27,6 +27,10 @@ curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetB
 fc-cache -f
 ```
 
-## lock screen
+## lock and login screen
 
-Regenerate `wallpaper/Pictures/lock.png` with `~/.config/scripts/mklockscreen`.
+```sh
+sudo sddm/install                                       # sddm theme
+sddm-greeter-qt6 --test-mode --theme sddm/amber         # preview it
+~/.config/scripts/mklockscreen [lock|login]             # redraw a background
+```

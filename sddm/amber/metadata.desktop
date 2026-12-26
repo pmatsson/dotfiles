@@ -1,0 +1,10 @@
+[SddmGreeterTheme]
+Name=amber
+Description=Amber CRT terminal
+Type=sddm-theme
+Version=0.1
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=amber
+Theme-API=2.0
+QtVersion=6

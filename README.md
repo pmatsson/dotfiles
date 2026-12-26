@@ -10,7 +10,7 @@ cd ~/git/personal/dotfiles && stow --no-folding --target="$HOME" bash git nvim t
 ## packages
 
 ```sh
-sudo dnf install neovim fzf python3-i3ipc alacritty lazygit git-delta \
+sudo dnf install neovim tmux fzf python3-i3ipc alacritty lazygit git-delta \
   sway swaybg swayidle swaylock waybar wmenu fuzzel grim slurp jq wl-clipboard \
   xdg-desktop-portal-wlr xdg-desktop-portal-gtk sway-systemd mako \
   network-manager-applet brightnessctl xfce-polkit ripgrep fd-find zoxide autossh ImageMagick
